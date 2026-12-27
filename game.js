@@ -238,7 +238,7 @@ function render() {
   status.hidden = !feedback;
   switch (screen) {
     case 0:
-      zone('Let’s play!', [570,782,534,144], () => go(1,'bell'), {className:'compact-hide'});
+      zone('Let’s play!', [570,782,534,144], () => go(1,'bell'));
       button(mobile(), 'Let’s play!', () => go(1,'bell'), {className:'primary'});
       break;
     case 1: renderVillage(); break;
@@ -380,7 +380,7 @@ function renderSnow() {
   snowballs.slice(0, state.snow).forEach(box => mark(box, 'empty-ball'));
   line(state.snow + '/6 snowballs thrown');
   if (!state.snowStarted) {
-    zone('Start!', buttonBox, start, {className:'compact-hide'});
+    zone('Start!', buttonBox, start);
     button(mobile(), 'Start!', start, {className:'primary'});
     return;
   }
@@ -413,7 +413,7 @@ function renderSnow() {
       }, reducedMotion.matches ? 0 : 210);
     }, delay);
   };
-  const overlay = zone('Throw!', buttonBox, throwBall, {className:'throw-control compact-hide'});
+  const overlay = zone('Throw!', buttonBox, throwBall, {className:'throw-control'});
   overlay.textContent = 'THROW!';
   button(mobile(), 'Throw!', throwBall, {className:'primary'});
 }

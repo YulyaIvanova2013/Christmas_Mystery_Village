@@ -106,6 +106,7 @@ button.retry { border-color: #fa996f; background: #663b39 }
   #game { padding-bottom: max(.5rem, env(safe-area-inset-bottom)) }
   .toolbar { position: sticky; z-index: 3; top: 0; background: #172342; padding: .3rem; border-radius: .65rem }
   .panel { align-content: start; font-size: 1.05rem }
+  .throw-control { font-size: clamp(.85rem, 4vw, 1.3rem) }
   .panel .primary { min-height: 48px; padding-inline: 1rem }
   .mobile.quiz:empty, .mobile.quiz:not(:has(.active-choice)) { display: none }
   .mobile.quiz .choice:not(.active-choice) { display: none }
@@ -387,7 +388,7 @@ function render() {
   status.hidden = !feedback;
   switch (screen) {
     case 0:
-      zone('Let’s play!', [570,782,534,144], () => go(1,'bell'), {className:'compact-hide'});
+      zone('Let’s play!', [570,782,534,144], () => go(1,'bell'));
       button(mobile(), 'Let’s play!', () => go(1,'bell'), {className:'primary'});
       break;
     case 1: renderVillage(); break;
@@ -529,7 +530,7 @@ function renderSnow() {
   snowballs.slice(0, state.snow).forEach(box => mark(box, 'empty-ball'));
   line(state.snow + '/6 snowballs thrown');
   if (!state.snowStarted) {
-    zone('Start!', buttonBox, start, {className:'compact-hide'});
+    zone('Start!', buttonBox, start);
     button(mobile(), 'Start!', start, {className:'primary'});
     return;
   }
@@ -562,7 +563,7 @@ function renderSnow() {
       }, reducedMotion.matches ? 0 : 210);
     }, delay);
   };
-  const overlay = zone('Throw!', buttonBox, throwBall, {className:'throw-control compact-hide'});
+  const overlay = zone('Throw!', buttonBox, throwBall, {className:'throw-control'});
   overlay.textContent = 'THROW!';
   button(mobile(), 'Throw!', throwBall, {className:'primary'});
 }

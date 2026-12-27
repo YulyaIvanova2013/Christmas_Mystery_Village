@@ -99,6 +99,7 @@ button.retry { border-color: #fa996f; background: #663b39 }
   #game { padding-bottom: max(.5rem, env(safe-area-inset-bottom)) }
   .toolbar { position: sticky; z-index: 3; top: 0; background: #172342; padding: .3rem; border-radius: .65rem }
   .panel { align-content: start; font-size: 1.05rem }
+  .throw-control { font-size: clamp(.85rem, 4vw, 1.3rem) }
   .panel .primary { min-height: 48px; padding-inline: 1rem }
   .mobile.quiz:empty, .mobile.quiz:not(:has(.active-choice)) { display: none }
   .mobile.quiz .choice:not(.active-choice) { display: none }
