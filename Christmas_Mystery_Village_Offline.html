@@ -228,6 +228,7 @@ let hint = false;
 let pending = null;
 let fashionReady = false;
 let certificate = newCertificate();
+let certificateUrl;
 
 function newRound() {
   return { done: new Set(), outfit: new Set(), quizzes: [new Set(), new Set()],
@@ -326,6 +327,11 @@ function updateSound() {
 }
 
 function go(next, chime) {
+  if (certificateUrl) {
+    const previousUrl = certificateUrl;
+    certificateUrl = undefined;
+    setTimeout(() => URL.revokeObjectURL(previousUrl), 30000);
+  }
   screen = next;
   feedback = wrong = '';
   hint = fashionReady = false;
@@ -638,9 +644,14 @@ function renderCertificate() {
   canvas.style.visibility = 'hidden';
   scene.append(canvas);
   const context = canvas.getContext('2d');
+  let revision = 0;
+  let pngFile;
   const paint = async () => {
+    const currentRevision = ++revision;
+    save.disabled = true;
+    if (share) share.disabled = true;
     try { await art.decode(); } catch { return false; }
-    if (!canvas.isConnected) return false;
+    if (!canvas.isConnected || currentRevision !== revision) return false;
     context.drawImage(art, 0, 0, canvas.width, canvas.height);
     context.fillStyle = '#661b21';
     context.textAlign = 'center';
@@ -657,6 +668,24 @@ function renderCertificate() {
     write(certificate.teacher.trim(), 542, 766, 210, 27);
     write(formattedDate(), 904, 766, 210, 25);
     canvas.style.visibility = '';
+    try {
+      canvas.toBlob(blob => {
+        if (!canvas.isConnected || currentRevision !== revision) return;
+        if (!blob) {
+          message.textContent = 'The PNG could not be created.';
+          return;
+        }
+        const previousUrl = certificateUrl;
+        certificateUrl = URL.createObjectURL(blob);
+        if (previousUrl) setTimeout(() => URL.revokeObjectURL(previousUrl), 30000);
+        pngFile = new File([blob], 'Christmas-Hero-Certificate.png', {type:'image/png'});
+        save.disabled = false;
+        if (share) {
+          share.hidden = !navigator.canShare({files:[pngFile]});
+          share.disabled = share.hidden;
+        }
+      }, 'image/png');
+    } catch { message.textContent = 'Open the offline edition to save the PNG.'; }
     return true;
   };
   const form = document.createElement('form');
@@ -676,20 +705,23 @@ function renderCertificate() {
   }
   const message = line('', 'feedback');
   message.setAttribute('role','status');
-  button(form, 'Save PNG', async () => {
-    if (!await paint()) { message.textContent = 'The certificate image could not be loaded.'; return; }
-    try {
-      canvas.toBlob(blob => {
-        if (!blob) { message.textContent = 'The PNG could not be created.'; return; }
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = 'Christmas-Hero-Certificate.png';
-        link.click();
-        setTimeout(() => URL.revokeObjectURL(url), 30000);
-      }, 'image/png');
-    } catch { message.textContent = 'Open the offline edition to save the PNG.'; }
-  }, {className:'primary'});
+  const save = button(form, 'Save PNG', () => {
+    if (!certificateUrl) return;
+    const link = document.createElement('a');
+    link.href = certificateUrl;
+    link.download = pngFile.name;
+    document.body.append(link);
+    link.click();
+    link.remove();
+  }, {className:'primary', disabled:true});
+  const share = navigator.share && navigator.canShare
+    ? button(form, 'Share PNG', () => {
+      navigator.share({files:[pngFile]}).catch(error => {
+        if (error.name !== 'AbortError') message.textContent = 'Use Save PNG to download your certificate.';
+      });
+    }, {disabled:true})
+    : null;
+  if (share) share.hidden = true;
   button(form, 'Print / Save as PDF', async () => { if (await paint()) window.print(); });
   void paint();
 }
