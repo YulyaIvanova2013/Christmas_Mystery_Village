@@ -1,0 +1,113 @@
+* { box-sizing: border-box }
+:root { color-scheme: dark; font-family: system-ui, sans-serif; background: #101933; color: #fff7e2 }
+body { margin: 0; background: radial-gradient(ellipse at top, #283c71, #101933 75%) }
+#game { height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: .45rem; padding: .5rem; max-width: 1920px; margin: auto }
+.toolbar, .tools, #navigation, .panel, .actions { display: flex; align-items: center; gap: .45rem; flex-wrap: wrap }
+.toolbar { justify-content: space-between }
+.tools { margin-inline-start: auto }
+#stars { color: #ffdc72; background: #101933; padding: .35rem .65rem; border-radius: 2rem; font-weight: 800; white-space: nowrap }
+button { font: inherit; font-weight: 720; color: inherit; border: 1px solid #7183b2; border-radius: .65rem; background: #243458; padding: .42rem .7rem; min-height: 36px; cursor: pointer; touch-action: manipulation }
+button:hover:not(:disabled) { filter: brightness(1.2) }
+button:focus-visible, input:focus-visible, #scene:focus-visible { outline: 3px solid #ffe57e; outline-offset: 3px }
+button:disabled { cursor: default }
+.primary { background: #ffdb77; border-color: #ffdb77; color: #382605 }
+.frame { container-type: size; display: grid; place-items: center; min-height: 0 }
+#scene { position: relative; isolation: isolate; overflow: hidden; width: min(100%, calc(100cqh * var(--ratio, 1.7778))); aspect-ratio: var(--ratio, 1.7778); border-radius: .8rem; box-shadow: 0 0 0 1px #8f9dc157, 0 12px 32px #0006 }
+.art, #certificate { position: absolute; inset: 0; width: 100%; height: 100%; display: block }
+.art { pointer-events: none; user-select: none }
+.zone, .mark { position: absolute }
+.zone { border: 2px solid transparent; padding: 0; min-height: 0; background: transparent; border-radius: .55rem }
+.zone:hover:not(:disabled) { background: #fff2; border-color: #ffdb77 }
+.zone:focus-visible { outline-offset: -3px }
+.zone.selected, .zone.correct { border-color: #8dff8d; box-shadow: inset 0 0 0 1px #174b28; background: #40c76630 }
+.zone.pending, .mark.current { border: 3px solid #ffdc72; box-shadow: inset 0 0 0 1px #4e320a; border-radius: .65rem }
+.zone.wrong { border-color: #fa996f; background: #dd522c44 }
+.zone.ready:disabled { background: #14203572 }
+.mark { pointer-events: none }
+.gift { container-type: inline-size }
+.gold { color: #ffdc63; text-shadow: 0 2px 5px #502300, 0 0 8px #fff3a3; line-height: 1 }
+.gold { position: absolute; right: 0; top: 0; font-size: 34cqw }
+.honey { clip-path: polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%); background: #241d2ee8 }
+.banana { border-radius: 20%; background: #412615f5 }
+.empty-ball { border-radius: 50%; background: repeating-linear-gradient(#573013, #8b4d21 13%, #6e381a 21%) }
+.panel { justify-content: center; text-align: center; min-height: 0 }
+.panel:empty { display: none }
+.feedback { color: #ffe192; font-weight: 750 }
+.hint { color: #e4edff }
+.mobile { display: none }
+.choice { background: #192645; padding: .5rem; border-radius: .75rem; text-align: left }
+.choice p { margin: 0 0 .4rem }
+button[aria-pressed=true].picked, button.answered { background: #1b633e; border-color: #9af4ae }
+.cert-form { display: flex; justify-content: center; align-items: end; gap: .4rem; flex-wrap: wrap }
+.cert-form label { display: grid; gap: .15rem; text-align: left; font-size: .82rem }
+input { font: inherit; padding: .35rem; min-height: 36px; width: min(11rem, 100%); background: #172342; color: inherit; border: 1px solid #7183b2; border-radius: .4rem }
+dialog { background: #1a284a; color: inherit; border: 1px solid #8099cf; border-radius: 1rem; max-width: calc(100% - 1rem) }
+dialog::backdrop { background: #080e22b8 }
+dialog h2 { margin-top: 0 }
+.opening { animation: opening .28s ease both }
+@keyframes opening { 30% { transform: rotate(-3deg) } 60% { transform: rotate(3deg); background: #ffecab77 } 100% { background: #fff9 } }
+.sparkle { border-radius: 50%; background: radial-gradient(circle,#fffbd4b0,transparent 65%); animation: glow .8s ease-in-out 2 alternate }
+@keyframes glow { from { opacity: 0; transform: scale(.65) } to { opacity: 1; transform: scale(1.3) } }
+.flake { border-radius: 50%; background: radial-gradient(circle at 30% 20%, white, #afd1ff); animation: throw .42s ease-in both }
+@keyframes throw { to { left: 83.3%; top: 36.9%; transform: scale(.55) } }
+.impact { border: 4px solid white; border-radius: 50%; animation: impact .24s ease-out both }
+@keyframes impact { to { transform: scale(1.35); opacity: 0 } }
+.confetti { position: absolute; top: -4%; width: .65%; height: 1.9%; pointer-events: none; animation: fall 2.8s linear both }
+@keyframes fall { to { transform: translate(var(--drift), 76cqh) rotate(680deg); opacity: .15 } }
+@media (max-width: 650px) and (orientation: portrait) {
+  #game { height: auto; min-height: 100dvh; grid-template-rows: auto auto auto; align-content: start; gap: .6rem }
+  .frame { container-type: inline-size }
+  #scene { width: 100% }
+  .toolbar button, .panel button, .panel input { min-height: 44px }
+  .panel { padding-bottom: .5rem }
+  .mobile { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; width: 100% }
+  .mobile.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .mobile.quiz { display: grid; text-align: left }
+  .compact-hide { display: none }
+  .cert-form label { width: 100% }
+  .cert-form input { width: 100% }
+}
+@media (max-height: 470px) and (orientation: landscape) {
+  #game { gap: .25rem; padding: .3rem }
+  button { min-height: 34px; padding: .25rem .55rem }
+  .panel { font-size: .86rem }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important } }
+.star-icon { font-size: 2rem; line-height: 0; vertical-align: -.1em }
+@page { size: landscape; margin: 8mm }
+@media print {
+  html, body { background: white; margin: 0 }
+  body:has(#certificate) .toolbar, body:has(#certificate) .panel, dialog { display: none !important }
+  body:has(#certificate) #game, body:has(#certificate) .frame, body:has(#certificate) #scene { display: block; height: auto; padding: 0; margin: auto; container-type: normal }
+  body:has(#certificate) #scene { overflow: visible; width: 100%; aspect-ratio: auto; box-shadow: none }
+  body:has(#certificate) .art { display: none }
+  #certificate { position: static; width: auto; max-width: 100%; height: 180mm; max-height: 95vh; margin: auto; object-fit: contain }
+}
+
+.throw-control, .art-button-cover {
+  border: 2px solid #ffdc72;
+  border-radius: 100px;
+  background: linear-gradient(#328a48, #145632);
+  color: #fff7e2;
+  font-size: clamp(1rem, 3cqh, 2.4rem);
+}
+.art-button-cover { background: #19304e; opacity: .8 }
+.throw-control:hover:not(:disabled) { background: #278044 }
+button.retry { border-color: #fa996f; background: #663b39 }
+
+@media (max-width: 650px) and (orientation: portrait) {
+  #game { padding-bottom: max(.5rem, env(safe-area-inset-bottom)) }
+  .toolbar { position: sticky; z-index: 3; top: 0; background: #172342; padding: .3rem; border-radius: .65rem }
+  .panel { align-content: start; font-size: 1.05rem }
+  .panel .primary { min-height: 48px; padding-inline: 1rem }
+  .mobile.quiz:empty, .mobile.quiz:not(:has(.active-choice)) { display: none }
+  .mobile.quiz .choice:not(.active-choice) { display: none }
+  .mobile.quiz .choice { padding: .8rem; text-align: center }
+  .mobile.quiz .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .mobile.quiz .actions button { min-height: 50px; font-size: 1.15rem }
+  .quiz-illustration { width: 116px; height: 74px; margin: 0 auto .5rem; border-radius: .5rem; background-size: 1080px auto; background-repeat: no-repeat }
+  .cert-form { width: min(100%, 28rem); padding-inline: .5rem }
+}
+@media (pointer: coarse) and (orientation: landscape) {
+  .toolbar button, .panel button { min-height: 44px }
+}
