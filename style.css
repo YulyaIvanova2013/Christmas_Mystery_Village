@@ -121,3 +121,32 @@ button.retry { border-color: #fa996f; background: #663b39 }
 .photo-dialog p { margin: 0 0 .65rem }
 .photo-dialog img { display: block; width: auto; height: auto; max-width: 100%; max-height: 62dvh; margin: 0 auto .65rem; -webkit-touch-callout: default }
 .photo-dialog .actions { justify-content: center }
+
+@media (max-width: 650px) and (orientation: portrait),
+       (max-width: 900px) and (max-height: 500px) and (orientation: landscape) {
+  .question-screen .panel { min-width: 0 }
+  .question-screen .mobile.quiz { display: grid; width: 100%; min-width: 0 }
+  .question-screen .mobile.quiz:not(:has(.active-choice)), .question-screen .choice:not(.active-choice) { display: none }
+  .question-screen .choice, .snow-question { width: 100%; min-width: 0; padding: .8rem; background: #192645; border-radius: .75rem; text-align: center }
+  .question-screen .choice p, .snow-question { font-size: clamp(1.15rem, 4vw, 1.55rem); line-height: 1.32; font-weight: 720; white-space: normal; overflow-wrap: anywhere }
+  .question-screen .choice .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .question-screen .choice button { min-height: 46px; font-size: 1.05rem }
+  .question-screen .snow-question { display: block }
+  .question-screen .zone.compact-hide { display: none }
+  .question-screen .quiz-illustration { width: min(100%, 8rem); margin: 0 auto .5rem; border-radius: .5rem; background-repeat: no-repeat }
+}
+@media (max-width: 650px) and (orientation: portrait) {
+  #game.question-screen { grid-template-areas: 'toolbar' 'question' 'art' }
+  .question-screen .toolbar { grid-area: toolbar }
+  .question-screen .panel { grid-area: question }
+  .question-screen .frame { grid-area: art }
+  .question-screen .snow-question, .question-screen .mobile.quiz { order: -1 }
+}
+@media (max-width: 900px) and (max-height: 500px) and (orientation: landscape) {
+  #game.question-screen { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: 'toolbar toolbar' 'art question' }
+  .question-screen .toolbar { grid-area: toolbar }
+  .question-screen .frame { grid-area: art }
+  .question-screen .panel { grid-area: question; align-content: center; overflow-y: auto }
+  .question-screen .choice p, .snow-question { font-size: 1.2rem }
+  .question-screen .quiz-illustration { width: min(100%, 6rem) }
+}

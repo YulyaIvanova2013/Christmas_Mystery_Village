@@ -61,7 +61,7 @@ const soundButton = document.querySelector('#sound');
 const fullscreen = document.querySelector('#fullscreen');
 const resetDialog = document.querySelector('#reset');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const portrait = matchMedia('(max-width: 650px) and (orientation: portrait)');
+const compactQuestions = matchMedia('(max-width: 650px) and (orientation: portrait), (max-width: 900px) and (max-height: 500px) and (orientation: landscape)');
 const art = new Image();
 art.className = 'art';
 art.draggable = false;
@@ -227,6 +227,7 @@ function render() {
   const title = screen >= 2 && screen <= 7 ? titles[screen - 2] :
     ['Christmas Mystery Village','The Village','','','','','','','Christmas Hero','Christmas Hero certificate'][screen];
   scene.setAttribute('aria-label', title);
+  document.querySelector('#game').classList.toggle('question-screen', screen >= 3 && screen <= 5);
   art.alt = title;
   const src = embedded[pictures[screen]] || 'assets/' + pictures[screen] + '.webp';
   if (art.getAttribute('src') !== src) art.src = src;
@@ -367,7 +368,7 @@ function renderQuiz(kind) {
         feedback = 'Good job!';
         effect('good');
         render();
-        const selector = portrait.matches ? '.choice button:not(:disabled)' : '.zone:not(:disabled)';
+        const selector = compactQuestions.matches ? '.choice button:not(:disabled)' : '.zone:not(:disabled)';
         (scene.querySelector(selector) || panel.querySelector(selector))?.focus({preventScroll:true});
       };
       zone(label, [j ? x2 : x,y,kind ? (j ? 139 : 133) : (j ? 123 : 115),kind ? 61 : 55],
@@ -397,7 +398,7 @@ function renderSnow() {
   }
   const i = state.snow;
   mark([443,280 + i * 94,553,88], 'current');
-  line(questions[i][0], 'mobile');
+  line(questions[i][0], 'mobile snow-question');
   if (hint) line(questions[i][1], 'hint');
   else button(panel, 'Hint', () => { hint = true; render(); });
   line('Teacher: confirm the spoken answer.');
