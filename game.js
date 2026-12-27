@@ -499,6 +499,7 @@ function renderCertificate() {
   const paint = async () => {
     const currentRevision = ++revision;
     save.disabled = true;
+    photos.disabled = true;
     if (share) share.disabled = true;
     try { await art.decode(); } catch { return false; }
     if (!canvas.isConnected || currentRevision !== revision) return false;
@@ -530,9 +531,11 @@ function renderCertificate() {
         if (previousUrl) setTimeout(() => URL.revokeObjectURL(previousUrl), 30000);
         pngFile = new File([blob], 'Christmas-Hero-Certificate.png', {type:'image/png'});
         save.disabled = false;
+        photos.disabled = false;
         if (share) {
           share.hidden = !navigator.canShare({files:[pngFile]});
           share.disabled = share.hidden;
+          if (!share.hidden && !help.textContent.includes('Share PNG')) help.textContent += ' You can also tap Share PNG and choose Save Image.';
         }
       }, 'image/png');
     } catch { message.textContent = 'Open the offline edition to save the PNG.'; }
@@ -564,14 +567,32 @@ function renderCertificate() {
     link.click();
     link.remove();
   }, {className:'primary', disabled:true});
+  const photoDialog = document.createElement('dialog');
+  photoDialog.className = 'photo-dialog';
+  photoDialog.setAttribute('aria-label', 'Save the certificate to Photos');
+  const help = document.createElement('p');
+  help.textContent = 'On iPhone, touch and hold the image, then choose Save to Photos.';
+  const photo = document.createElement('img');
+  photo.alt = 'Your Christmas Hero certificate';
+  const actions = document.createElement('div');
+  actions.className = 'actions';
+  photoDialog.append(help, photo, actions);
+  panel.append(photoDialog);
+  const photos = button(form, 'Save to Photos', () => {
+    photo.src = certificateUrl;
+    photoDialog.showModal();
+  }, {disabled:true});
   const share = navigator.share && navigator.canShare
-    ? button(form, 'Share PNG', () => {
+    ? button(actions, 'Share PNG', () => {
       navigator.share({files:[pngFile]}).catch(error => {
-        if (error.name !== 'AbortError') message.textContent = 'Use Save PNG to download your certificate.';
+        if (error.name !== 'AbortError') photoDialog.querySelector('p').textContent =
+          'Touch and hold the image, then choose Save to Photos.';
       });
     }, {disabled:true})
     : null;
   if (share) share.hidden = true;
+  button(actions, 'Close', () => photoDialog.close());
+  photoDialog.addEventListener('close', () => photos.focus({preventScroll:true}));
   button(form, 'Print / Save as PDF', async () => { if (await paint()) window.print(); });
   void paint();
 }
