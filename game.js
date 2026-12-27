@@ -24,6 +24,8 @@ const banana = [
   ['He ___ got ten bananas.', 'have', 'has', 1], ['Santa ___ bananas.', 'likes', 'like', 0],
   ['We ___ eat banana soup.', 'don’t', 'doesn’t', 0], ['___ you like bananas?', 'Do', 'Does', 0]
 ];
+const beeIllustrations = [[470,250,176,112],[472,365,170,91],[469,455,181,96],
+  [469,548,166,96],[473,635,170,109],[469,748,167,100]];
 const beeButtons = [[928,284,1053],[930,383,1055],[932,478,1057],
   [935,571,1060],[937,665,1062],[939,772,1064]];
 const bananaButtons = [[931,258,1067],[933,362,1072],[929,466,1077],
@@ -290,8 +292,9 @@ function renderFashion() {
       fashionReady = false;
       render();
     };
-    zone(name, box, choose, {pressed:chosen, disabled:done, className: 'compact-hide ' + (chosen ? 'selected' : '')});
-    button(mobileItems, name, choose, {pressed:chosen, disabled:done, className:'picked'});
+    zone(name, box, choose, {pressed:chosen, disabled:done, className: 'wardrobe-zone ' + (chosen ? 'selected' : '')});
+    const item = button(mobileItems, name, choose, {pressed:chosen, disabled:done, className:'picked'});
+    item.textContent = chosen ? '✓ ' + name : name;
   });
   const outfit = [...state.outfit].map(i => wardrobe[i][0]).join(', ');
   line(outfit ? 'Your outfit: ' + outfit : 'Choose 3–5 items.');
@@ -327,7 +330,11 @@ function renderQuiz(kind) {
       const illustration = document.createElement('div');
       illustration.className = 'quiz-illustration';
       illustration.style.backgroundImage = 'url("' + art.src + '")';
-      illustration.style.backgroundPosition = '31% ' + [30,43,54,66,79,91][i] + '%';
+      const [x,y,w,h] = beeIllustrations[i];
+      const [imageWidth,imageHeight] = dimensions[screen];
+      illustration.style.aspectRatio = w + ' / ' + h;
+      illustration.style.backgroundSize = (imageWidth / w * 100) + '% ' + (imageHeight / h * 100) + '%';
+      illustration.style.backgroundPosition = (x / (imageWidth - w) * 100) + '% ' + (y / (imageHeight - h) * 100) + '%';
       illustration.setAttribute('aria-hidden', 'true');
       card.prepend(illustration);
     }
